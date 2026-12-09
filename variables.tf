@@ -14,6 +14,11 @@ Optional:
     - permissions (block):
         - actions (required)
         - principal (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -29,6 +34,12 @@ EOT
       actions   = set(string)
       principal = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -38,6 +49,14 @@ EOT
     ])
     error_message = "Each permissions list must contain at most 64 items"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.quicksight_folders : (
+        (length(v.folder_id) >= 1 && length(v.folder_id) <= 2048)
+      )
+    ])
+    error_message = "all of: must be between 1 and 2048 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
